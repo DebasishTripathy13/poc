@@ -255,6 +255,14 @@ for sc in ['down2', 'down3', 'crash', 'fork']:
     for k2, val in f.items():
         put('wf_%s_%s' % (sc, k2.replace('_', '')), group(val) if isinstance(val, (int, float)) and not (isinstance(val, float) and math.isnan(val)) else str(val))
 summary['witness_faults'] = faults
+# Cosignatures per checkpoint in each fault scenario (fork: the log's own version).
+tl = {sc: {r['n']: r['cosigs'] for r in wn['fault_' + sc]['rounds']} for sc in ['down2', 'down3', 'crash', 'fork'] if 'fault_' + sc in wn}
+if tl:
+    ns = sorted(set().union(*[set(v) for v in tl.values()]))
+    with open(os.path.join(GEN, 'faults_timeline.dat'), 'w') as o:
+        o.write('n ' + ' '.join(tl) + '\n')
+        for n in ns:
+            o.write('%d %s\n' % (n, ' '.join(str(tl[sc].get(n, 'nan')) for sc in tl)))
 if wsum.get('100', {}).get('0'):
     rec = wsum['100']['0']['per_witness_p50']
     for w, v in rec.items():

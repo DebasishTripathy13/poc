@@ -129,7 +129,7 @@ The test suite plays each adversary capability against the running system (\stab
 \subsection{Witnesses on a wide-area network}\label{sec:wan}
 
 To test witness validation outside a single process, we ran the log operator and seven witnesses as separate processes on separate emulated hosts, at round-trip times of 10 to 222\,ms from the log, with the log's map holding $2^{20}$ identities (Methods).
-\Cref{tab:witnessnet} gives the results.
+\Cref{tab:witnessnet} and \cref{fig:witnessres}a give the results.
 With 100 operations per checkpoint and no loss, the quorum of five cosignatures was complete after \res{wn_100_0_q50}\,ms at the median and all seven after \res{wn_100_0_all50}\,ms; each witness spent \res{wn_100_0_wverify}\us{} of verification per operation, mostly checking DNSSEC chains.
 Three components make up this time: the round trips of the fifth-nearest witness (\stab{tab:wnper}), the transfer of the \res{wn_100_0_bundle_mb}\,MB bundle over a witness's 100\,Mbit/s link (about \res{wn_100_0_xfer}\,ms), and re-execution (about \res{wn_100_0_vms}\,ms), so that even the nearest witness answered after \res{wn_100_0_w1}\,ms.
 With 5\% packet loss on every witness link the median time to quorum rose to \res{wn_100_5_q50}\,ms.
@@ -137,11 +137,13 @@ Batches of 1{,}000 operations (\res{wn_1000_0_bundle_mb}\,MB) were anchored afte
 
 \input{main-blocks/tab-witnessnet}
 
-The fault scenarios behaved as \cref{thm:ledger} predicts (\stab{tab:wnfaults}).
+The fault scenarios behaved as \cref{thm:ledger} predicts (\cref{fig:witnessres}b; \stab{tab:wnfaults}).
 With the two most distant witnesses stopped, \res{wf_down2_anchoredafter} of \res{wf_down2_after} later checkpoints were anchored.
 With three stopped, no checkpoint could be anchored (\res{wf_down3_stalled} of \res{wf_down3_mid} stalled), so safety was kept at the cost of liveness; when one witness returned, the log operator replayed the \res{wf_down3_w5catchups} checkpoints it had missed, which it re-executed without cosigning them, and anchoring resumed.
 A witness killed without warning restarted from its saved state and caught up in the same way.
 When the log operator sent one successor checkpoint to three witnesses and a different one to the other four, the two versions received \res{wf_fork_cosigsa} and \res{wf_fork_cosigsb} cosignatures, neither reached the quorum, and no later checkpoint could be anchored: an equivocating operator halts its own log rather than splitting clients' views.
+
+\input{figs/witnessres}
 
 \subsection{DNSSEC chains of real domains}\label{sec:dnsreal}
 
